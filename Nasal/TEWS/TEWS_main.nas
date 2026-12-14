@@ -121,8 +121,11 @@ var TEWSDisplay = {
             "view": [326, 256],
             "mipmapping": 1,
         });
-        obj.canvas_obj.addPlacement({"node": canvas_item});
-        obj.canvas_obj.setColorBackground(0.004, 0.176, 0, 0);
+
+        obj.canvas.addPlacement({"node": canvas_item, "texture": "emissive"});
+        # The canvas is placed as an emissive texture, which emits its RGB regardless of
+        # alpha, so the background must be black to leave the unlit screen dark.
+        obj.canvas.setColorBackground(0, 0, 0, 0);
 
         var root = obj.canvas_obj.createGroup();
 

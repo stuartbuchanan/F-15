@@ -91,9 +91,11 @@ var F15HUD = {
                     "mipmapping": 0,
                     });                          
         obj.view = [0, 1.4000051983, -5];                          
-        obj.canvas.addPlacement({"node": "HUDImage1"});
-        obj.canvas.addPlacement({"node": "HUDImage2"});
-        obj.canvas.setColorBackground(0.36, 1, 0.3, 0.00);
+        obj.canvas.addPlacement({"node": "HUDImage1", "texture": "emissive"});
+        obj.canvas.addPlacement({"node": "HUDImage2", "texture": "emissive"});
+        # The canvas is placed as an emissive texture, which emits its RGB regardless of
+        # alpha, so the background must be black to leave the unlit screen dark.
+        obj.canvas.setColorBackground(0, 0, 0, 0);
         obj.FocusAtInfinity = 0;
 # Create a group for the parsed elements
         obj.svg = obj.canvas.createGroup();

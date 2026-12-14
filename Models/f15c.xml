@@ -2025,15 +2025,25 @@
         </condition>
         <object-name>f15c-canopy</object-name>
     </animation>
-    <!-- Uncomment this section for FG 3.5 ALS Glass effects -->
+    <!-- Inward-facing glass shells, seen from the cockpit -->
     <effect>
-        <name>f15glass</name>
-        <inherits-from>Aircraft/F-15/Models/Effects/f15glass</inherits-from>
+        <name>f15canopy-glass-interior</name>
+        <inherits-from>Effects/model-pbr-canopy-interior</inherits-from>
+        <parameters>
+            <texture n="4">
+                <type>cubemap</type>
+                <image>Aircraft/F-15/Models/Cockpit/reflection/cockpit-albedo-cross.png</image>
+            </texture>
+            <texture n="5">
+                <type>cubemap</type>
+                <image>Aircraft/F-15/Models/Cockpit/reflection/cockpit-normal-cross.png</image>
+            </texture>
+            <cockpit-reflection type="bool">true</cockpit-reflection>
+            <cockpit-capture-point type="vec3d">-5.11 0.0 1.402</cockpit-capture-point>
+            <cockpit-box-min type="vec3d">-6.7 -0.62 0.5</cockpit-box-min>
+            <cockpit-box-max type="vec3d">-2.4 0.62 1.85</cockpit-box-max>
+        </parameters>
         <object-name>CanopyGlassInside</object-name>
-    </effect>
-    <effect>
-        <name>f15windshield</name>
-        <inherits-from>Aircraft/F-15/Models/Effects/f15windshield</inherits-from>
         <object-name>WindscreenGlassInside</object-name>
     </effect>
     <!-- Canopy -->
@@ -2120,13 +2130,6 @@
         <axis>
             <x>1</x>
         </axis>
-    </animation>
-    <animation>
-        <type>shader</type>
-        <shader>chrome</shader>
-        <texture>Aircraft/F-15/Models/glass_shader.png</texture>
-        <object-name>WindscreenGlass</object-name>
-        <object-name>CanopyGlass</object-name>
     </animation>
 
     <animation>
@@ -2290,9 +2293,10 @@
         <object-name>CanopyGlassInside</object-name>
         <object-name>WindscreenGlassInside</object-name>
     </animation>
-   <effect>
-        <name>f15canopy-glass</name>
-        <inherits-from>Effects/exterior-glass</inherits-from>
+    <!-- Outward-facing glass shells, seen from outside the aircraft -->
+    <effect>
+        <name>f15canopy-glass-exterior</name>
+        <inherits-from>Effects/model-pbr-canopy-exterior</inherits-from>
         <object-name>WindscreenGlass</object-name>
         <object-name>CanopyGlass</object-name>
     </effect>

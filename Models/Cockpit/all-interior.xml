@@ -104,17 +104,8 @@
     <object-name>instrument</object-name>
     <object-name>main-instrument-panel</object-name>
   </effect>
-  <!--Merged from Instruments/hud-controls.xml-->
-  <!--   <effect>
-        <inherits-from>Effects/model-transparent</inherits-from>
-        <object-name>HUDImage1</object-name>
-        <object-name>HUDImage2</object-name>
-    </effect>
--->
   <effect>
     <inherits-from>Aircraft/F-15/Models/Effects/f15hud</inherits-from>
-    <object-name>HUDImage1</object-name>
-    <object-name>HUDImage2</object-name>
     <object-name>HUDImageBevels</object-name>
   </effect>
   <animation>
@@ -222,7 +213,7 @@
     <object-name>hud-mode3a-drum3</object-name>
     <property>instrumentation/transponder/inputs/digit[1]</property>
     <factor>0.1</factor>
-    <step>1</step>
+C    <step>1</step>
     <axis>
       <y>-1</y>
     </axis>
@@ -699,22 +690,74 @@
       <blue-prop>controls/lighting/instrument-blue</blue-prop>
     </emission>
   </animation>
-  <animation>
+
+  <effect>
+    <name>hud</name>
+    <inherits-from>Effects/model-pbr-hud</inherits-from>
     <object-name>HUDImage1</object-name>
     <object-name>HUDImage2</object-name>
-    <type>material</type>
-    <condition>
-      <not>
-        <property>/sim/rendering/rembrandt/enabled</property>
-      </not>
-    </condition>
-    <emission>
-      <factor-prop>sim/model/f15/controls/HUD/brightness</factor-prop>
-      <red>  1</red>
-      <green>1</green>
-      <blue> 1</blue>
-    </emission>
+  </effect>
+
+  <animation>
+    <type>pbr</type>
+    <object-name>HUDImage1</object-name>
+    <object-name>HUDImage2</object-name>
+    <!-- Symbology luminance follows the brightness knob logarithmically over a
+         10000:1 range: 8 * 10^(4 * (brightness - 1)) emissive units, i.e.
+         about 5500 cd/m2 at full brightness for daylight and 0.5 cd/m2 at the
+         bottom of the range for night. -->
+    <emissive-factor>
+      <r>
+        <expression>
+          <product>
+            <value>8.0</value>
+            <exp>
+              <product>
+                <value>9.2103</value>
+                <difference>
+                  <property>sim/model/f15/controls/HUD/brightness</property>
+                  <value>1.0</value>
+                </difference>
+              </product>
+            </exp>
+          </product>
+        </expression>
+      </r>
+      <g>
+        <expression>
+          <product>
+            <value>8.0</value>
+            <exp>
+              <product>
+                <value>9.2103</value>
+                <difference>
+                  <property>sim/model/f15/controls/HUD/brightness</property>
+                  <value>1.0</value>
+                </difference>
+              </product>
+            </exp>
+          </product>
+        </expression>
+      </g>
+      <b>
+        <expression>
+          <product>
+            <value>8.0</value>
+            <exp>
+              <product>
+                <value>9.2103</value>
+                <difference>
+                  <property>sim/model/f15/controls/HUD/brightness</property>
+                  <value>1.0</value>
+                </difference>
+              </product>
+            </exp>
+          </product>
+        </expression>
+      </b>
+    </emissive-factor>
   </animation>
+
   <animation>
     <type>knob</type>
     <object-name>hud-display-brt-symbol</object-name>
@@ -2235,46 +2278,82 @@
     <object-name>button-top-r</object-name>
     <object-name>button-top-rc</object-name>
   </effect>
+
   <effect>
-    <name>f15interior</name>
-    <inherits-from>Aircraft/F-15/Models/Effects/f15interior</inherits-from>
+    <name>mpcd</name>
+    <inherits-from>Effects/model-pbr</inherits-from>
     <object-name>MPCDImage</object-name>
   </effect>
-  <!--
-  <effect>
-    <name>f15interior</name>
-    <inherits-from>Aircraft/F-15/Models/Effects/f15interiorDisp</inherits-from>
-    <object-name>MPCDImage</object-name>
-  </effect>
-  <effect>
-        <inherits-from>Aircraft/F-15/Models/Effects/displays/lcd</inherits-from>
-        <parameters>
-            <inner-angle type="float">90</inner-angle>
-            <outer-angle type="float">90</outer-angle>
-            <black-angle type="float">90</black-angle>
-            <contrast type="float">1</contrast>
-        </parameters>
-        <object-name>MPCDImage</object-name>
-    </effect>-->
+
   <animation>
+    <type>pbr</type>
     <object-name>MPCDImage</object-name>
-    <type>material</type>
-    <condition>
-      <greater-than>
-        <property>fdm/jsbsim/systems/electrics/ac-essential-bus</property>
-        <value>0</value>
-      </greater-than>
-      <not>
-        <property>/sim/rendering/rembrandt/enabled</property>
-      </not>
-    </condition>
-    <emission>
-      <factor-prop>sim/model/f15/controls/MPCD/mode</factor-prop>
-      <red>  0.5</red>
-      <green>0.5</green>
-      <blue> 0.5</blue>
-    </emission>
+    <base-color-factor>0 0 0</base-color-factor>
+    <!-- The MPCD mode knob (0 off, 1 night, 2 day) is its brightness control.
+         Luminance follows mode / 2 logarithmically over a 10000:1 range:
+         2.5 * 10^(4 * (mode / 2 - 1)) emissive units, i.e. about 1700 cd/m2 in
+         day and 17 cd/m2 in night. Mode 0 is hidden by the select animation. -->
+    <emissive-factor>
+      <r>
+        <expression>
+          <product>
+            <value>2.5</value>
+            <exp>
+              <product>
+                <value>9.2103</value>
+                <difference>
+                  <div>
+                    <property>sim/model/f15/controls/MPCD/mode</property>
+                    <value>2.0</value>
+                  </div>
+                  <value>1.0</value>
+                </difference>
+              </product>
+            </exp>
+          </product>
+        </expression>
+      </r>
+      <g>
+        <expression>
+          <product>
+            <value>2.5</value>
+            <exp>
+              <product>
+                <value>9.2103</value>
+                <difference>
+                  <div>
+                    <property>sim/model/f15/controls/MPCD/mode</property>
+                    <value>2.0</value>
+                  </div>
+                  <value>1.0</value>
+                </difference>
+              </product>
+            </exp>
+          </product>
+        </expression>
+      </g>
+      <b>
+        <expression>
+          <product>
+            <value>2.5</value>
+            <exp>
+              <product>
+                <value>9.2103</value>
+                <difference>
+                  <div>
+                    <property>sim/model/f15/controls/MPCD/mode</property>
+                    <value>2.0</value>
+                  </div>
+                  <value>1.0</value>
+                </difference>
+              </product>
+            </exp>
+          </product>
+        </expression>
+      </b>
+    </emissive-factor>
   </animation>
+
   <animation>
     <type>material</type>
     <object-name>bit-lamp</object-name>
@@ -2380,30 +2459,75 @@
             <blue>0.10</blue>
         </emission>
     </animation>-->
-  <animation>
-    <object-name>TEWSImage</object-name>
-    <type>material</type>
-    <condition>
-      <greater-than>
-        <property>fdm/jsbsim/systems/electrics/ac-essential-bus</property>
-        <value>0</value>
-      </greater-than>
-      <not>
-        <property>/sim/rendering/rembrandt/enabled</property>
-      </not>
-    </condition>
-    <emission>
-      <factor-prop>sim/model/f15/controls/TEWS/brightness</factor-prop>
-      <red>  1</red>
-      <green>1</green>
-      <blue> 1</blue>
-    </emission>
-  </animation>
+
+
   <effect>
-    <name>f15interior</name>
-    <inherits-from>Aircraft/F-15/Models/Effects/f15interior</inherits-from>
+    <name>tews</name>
+    <inherits-from>Effects/model-pbr</inherits-from>
     <object-name>TEWSImage</object-name>
   </effect>
+
+  <animation>
+    <type>pbr</type>
+    <object-name>TEWSImage</object-name>
+    <base-color-factor>0 0 0</base-color-factor>
+    <!-- Display luminance follows the brightness knob logarithmically over a
+         10000:1 range: 2.5 * 10^(4 * (brightness - 1)) emissive units, i.e.
+         about 1700 cd/m2 at full brightness for daylight and 0.2 cd/m2 at the
+         bottom of the range for night. -->
+    <emissive-factor>
+      <r>
+        <expression>
+          <product>
+            <value>2.5</value>
+            <exp>
+              <product>
+                <value>9.2103</value>
+                <difference>
+                  <property>sim/model/f15/controls/TEWS/brightness</property>
+                  <value>1.0</value>
+                </difference>
+              </product>
+            </exp>
+          </product>
+        </expression>
+      </r>
+      <g>
+        <expression>
+          <product>
+            <value>2.5</value>
+            <exp>
+              <product>
+                <value>9.2103</value>
+                <difference>
+                  <property>sim/model/f15/controls/TEWS/brightness</property>
+                  <value>1.0</value>
+                </difference>
+              </product>
+            </exp>
+          </product>
+        </expression>
+      </g>
+      <b>
+        <expression>
+          <product>
+            <value>2.5</value>
+            <exp>
+              <product>
+                <value>9.2103</value>
+                <difference>
+                  <property>sim/model/f15/controls/TEWS/brightness</property>
+                  <value>1.0</value>
+                </difference>
+              </product>
+            </exp>
+          </product>
+        </expression>
+      </b>
+    </emissive-factor>
+  </animation>
+
+
   <effect>
     <name>f15panel-right</name>
     <inherits-from>Aircraft/F-15/Models/Effects/f15panel-right</inherits-from>
@@ -2448,11 +2572,6 @@
     <object-name>vsd-mount</object-name>
   </effect>
   <effect>
-    <name>f15interior</name>
-    <inherits-from>Aircraft/F-15/Models/Effects/f15interior</inherits-from>
-    <object-name>VSDImage</object-name>
-  </effect>
-  <effect>
     <name>f15panel-knob</name>
     <inherits-from>Aircraft/F-15/Models/Effects/f15panel-knob</inherits-from>
     <object-name>vsd-sym-brt</object-name>
@@ -2460,39 +2579,7 @@
     <object-name>vsd-brt</object-name>
     <object-name>vsd-contrast</object-name>
   </effect>
-  <animation>
-    <object-name>VSDImage</object-name>
-    <type>material</type>
-    <condition>
-      <greater-than>
-        <property>fdm/jsbsim/systems/electrics/ac-essential-bus</property>
-        <value>0</value>
-      </greater-than>
-      <not>
-        <property>/sim/rendering/rembrandt/enabled</property>
-      </not>
-    </condition>
-    <emission>
-      <factor-prop>sim/model/f15/controls/VSD/brightness</factor-prop>
-      <red>  1.000</red>
-      <green>1.000</green>
-      <blue> 1.000</blue>
-    </emission>
-  </animation>
-  <animation>
-    <type>select</type>
-    <object-name>VSDImage</object-name>
-    <condition>
-      <greater-than>
-        <property>fdm/jsbsim/systems/electrics/ac-left-main-bus</property>
-        <value>0</value>
-      </greater-than>
-      <greater-than>
-        <property>sim/model/f15/controls/VSD/brightness</property>
-        <value>0</value>
-      </greater-than>
-    </condition>
-  </animation>
+
   <animation>
     <type>knob</type>
     <object-name>vsd-brt</object-name>
@@ -13619,11 +13706,6 @@
     <object-name>vm_vsd-mount</object-name>
   </effect>
   <effect>
-    <name>f15interior</name>
-    <inherits-from>Aircraft/F-15/Models/Effects/f15interior</inherits-from>
-    <object-name>VSDImage</object-name>
-  </effect>
-  <effect>
     <name>f15panel-knob</name>
     <inherits-from>Aircraft/F-15/Models/Effects/f15panel-knob</inherits-from>
     <object-name>vm_vsd-sym-brt</object-name>
@@ -13631,25 +13713,74 @@
     <object-name>vm_vsd-brt</object-name>
     <object-name>vm_vsd-contrast</object-name>
   </effect>
-  <animation>
+
+
+  <effect>
+    <name>vsd</name>
+    <inherits-from>Effects/model-pbr</inherits-from>
     <object-name>VSDImage</object-name>
-    <type>material</type>
-    <condition>
-      <greater-than>
-        <property>fdm/jsbsim/systems/electrics/ac-essential-bus</property>
-        <value>0</value>
-      </greater-than>
-      <not>
-        <property>/sim/rendering/rembrandt/enabled</property>
-      </not>
-    </condition>
-    <emission>
-      <factor-prop>sim/model/f15/controls/VSD/brightness</factor-prop>
-      <red>  1.000</red>
-      <green>1.000</green>
-      <blue> 1.000</blue>
-    </emission>
+  </effect>
+
+  <animation>
+    <type>pbr</type>
+    <object-name>VSDImage</object-name>
+    <base-color-factor>0 0 0</base-color-factor>
+    <!-- Display luminance follows the brightness knob logarithmically over a
+         10000:1 range: 2.5 * 10^(4 * (brightness - 1)) emissive units, i.e.
+         about 1700 cd/m2 at full brightness for daylight and 0.2 cd/m2 at the
+         bottom of the range for night. -->
+    <emissive-factor>
+      <r>
+        <expression>
+          <product>
+            <value>2.5</value>
+            <exp>
+              <product>
+                <value>9.2103</value>
+                <difference>
+                  <property>sim/model/f15/controls/VSD/brightness</property>
+                  <value>1.0</value>
+                </difference>
+              </product>
+            </exp>
+          </product>
+        </expression>
+      </r>
+      <g>
+        <expression>
+          <product>
+            <value>2.5</value>
+            <exp>
+              <product>
+                <value>9.2103</value>
+                <difference>
+                  <property>sim/model/f15/controls/VSD/brightness</property>
+                  <value>1.0</value>
+                </difference>
+              </product>
+            </exp>
+          </product>
+        </expression>
+      </g>
+      <b>
+        <expression>
+          <product>
+            <value>2.5</value>
+            <exp>
+              <product>
+                <value>9.2103</value>
+                <difference>
+                  <property>sim/model/f15/controls/VSD/brightness</property>
+                  <value>1.0</value>
+                </difference>
+              </product>
+            </exp>
+          </product>
+        </expression>
+      </b>
+    </emissive-factor>
   </animation>
+
   <animation>
     <type>select</type>
     <object-name>VSDImage</object-name>

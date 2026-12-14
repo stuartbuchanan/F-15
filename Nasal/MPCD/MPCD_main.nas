@@ -326,8 +326,10 @@ var MPCD_Device =
                     "mipmapping": 1
                     });                          
 
-        dev_canvas.addPlacement({"node": model_element});
-        dev_canvas.setColorBackground(0.003921,0.1764,0, 0);
+        dev_canvas.addPlacement({"node": model_element, "texture": "emissive"});
+        # The canvas is placed as an emissive texture, which emits its RGB regardless of
+        # alpha, so the background must be black to leave the unlit screen dark.
+        dev_canvas.setColorBackground(0, 0, 0, 0);
 # Create a group for the parsed elements
         obj.PFDsvg = dev_canvas.createGroup();
         var pres = canvas.parsesvg(obj.PFDsvg, "Nasal/MPCD/MPCD_0_0.svg", {'font-mapper': aircraft.mpcd_font_mapper});

@@ -81,7 +81,9 @@ var VSD_Device =
     obj.placement = nil;
     obj.bindDisplay(target_module_id, model_element);
 
-    obj.dev_canvas.setColorBackground(0.0039215686274509803921568627451,0.17647058823529411764705882352941,0, 0.00);
+    # The canvas is placed as an emissive texture, which emits its RGB regardless of
+    # alpha, so the background must be black to leave the unlit screen dark.
+    obj.dev_canvas.setColorBackground(0, 0, 0, 0);
 # Create a group for the parsed elements
     obj.VSDsvg = obj.dev_canvas.createGroup();
     var pres = canvas.parsesvg(obj.VSDsvg, "Aircraft/F-15/Nasal/VSD/VSD.svg",  {'font-mapper': aircraft.vsd_font_mapper});
@@ -195,12 +197,12 @@ var VSD_Device =
             me.placement = me.dev_canvas.addPlacement({
                                      "module-id": target_module_id,
                                    type: "scenery-object",
-                                     "node": model_element
+                                     "node": model_element, "texture": "emissive"
                                     });
         } else {
             logprint(3, "Front seat VSD");
             me.placement = me.dev_canvas.addPlacement({
-                                     "node": model_element
+                                     "node": model_element, "texture": "emissive"
                                     });
         }
     },
